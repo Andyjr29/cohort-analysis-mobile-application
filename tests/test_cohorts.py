@@ -7,6 +7,8 @@ from cohorts import (
     kaplan_meier,
     logrank_pvalue,
     retention_matrix,
+    segment_users,
+    silhouette_by_k,
     survival_table,
 )
 from event_generator import generate_events
@@ -70,3 +72,20 @@ def test_survival_models(events):
     assert all(c.survival_function_.iloc[:, 0].is_monotonic_decreasing for c in curves.values())
     assert 0 <= logrank_pvalue(surv, "version") <= 1
     assert "gate_40" in fit_cox(surv).summary.index
+
+
+@pytest.mark.parametrize("k", [3, 4])
+def test_personas(k):
+    n = 1_200
+    users = pl.DataFrame(
+        {
+            "sum_gamerounds": [(i % 4) ** 3 * 10 + i % 7 for i in range(n)],
+            "retention_1": [i % 4 >= 1 for i in range(n)],
+            "retention_7": [i % 4 >= 2 for i in range(n)],
+        }
+    )
+    personas = segment_users(users, k)
+    assert personas.height == k
+    assert personas["n"].sum() == n
+    assert personas["persona"].n_unique() == k
+    assert silhouette_by_k(users, (k,))["silhouette"].item() > 0
