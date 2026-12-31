@@ -3,6 +3,7 @@ import pytest
 
 from cohorts import (
     CENSOR_DAY,
+    _persona_name,
     fit_cox,
     kaplan_meier,
     logrank_pvalue,
@@ -89,3 +90,16 @@ def test_personas(k):
     assert personas["n"].sum() == n
     assert personas["persona"].n_unique() == k
     assert silhouette_by_k(users, (k,))["silhouette"].item() > 0
+
+
+@pytest.mark.parametrize(
+    "profile, name",
+    [
+        ((0.0, 0.0, 15), "Explorateurs sans retour"),
+        ((0.003, 0.006, 2), "Décrocheurs immédiats"),
+        ((1.0, 0.0, 33), "Essai sans suite"),
+        ((0.793, 1.0, 109), "Fidèles engagés"),
+    ],
+)
+def test_persona_names(profile, name):
+    assert _persona_name(*profile, overall=16) == name

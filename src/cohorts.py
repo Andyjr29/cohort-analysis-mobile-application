@@ -139,7 +139,7 @@ def _persona_name(ret_j1: float, ret_j7: float, median_rounds: float, overall: f
         return "Fidèles engagés" if median_rounds > 2 * overall else "Fidèles occasionnels"
     if ret_j1 >= 0.5:
         return "Essai sans suite"
-    return "Curieux actifs non retenus" if median_rounds > overall else "Décrocheurs immédiats"
+    return "Explorateurs sans retour" if median_rounds >= overall / 2 else "Décrocheurs immédiats"
 
 
 def segment_users(users: pl.DataFrame, k: int = 4, seed: int = 42) -> pl.DataFrame:
