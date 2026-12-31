@@ -1,0 +1,16 @@
+# Notebooks : sauvegardés manuellement, jamais versionnés
+*.ipynb
+.ipynb_checkpoints/
+
+# Données et secrets
+data/
+kaggle.json
+.env
+
+# Caches Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+*.egg-info/
